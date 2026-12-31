@@ -78,3 +78,15 @@ jobs:
       - name: Publish dashboard
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check public files without credentials
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for file in index.html app.js snapshot.json; do
+            curl -fsSL --retry 5 --retry-all-errors --max-time 30 "${SITE%/}/$file" -o "$RUNNER_TEMP/asset"
+            test -s "$RUNNER_TEMP/asset"
+            if [ "$file" = index.html ]; then
+              grep -Fq 'app.js' "$RUNNER_TEMP/asset"
+            fi
+          done
+          echo "[Open live demo]($SITE)" >> "$GITHUB_STEP_SUMMARY"
