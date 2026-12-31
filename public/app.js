@@ -216,7 +216,7 @@ function comparison() {
   const comparisonRows = items.map(({key,title,kind,period,observe}) => [
     title + ' · ' + (key === 'income' && period ? 'survey year ' : '') + periodText(period), ...state.picks.map(geo => cell(kind,observe(geo,period))),
   ]);
-  return `<section class="panel">${heading('Compare countries side by side','Compare up to four countries. Each row gives the latest figures available for all those countries when possible.')}
+  return `<section class="panel">${heading('Choose up to four countries','Each row gives the latest figures available for all those countries when possible.')}
     ${picker()}
     ${state.picks.length ? `
       ${hasGaps ? '<p class="notice">Some indicators lack a shared period for all selected countries. Their rows use the latest period with any data and show where values are missing.</p>' : ''}
@@ -443,7 +443,7 @@ function inflationView() {
   const range = window.length ? month(window[0]) + ' to ' + month(end) : 'Unavailable';
   exportTable('inflation-' + (end ?? 'unavailable'), ['Country or aggregate','Eurostat geo code','Month','Unit','Value','Eurostat flags','Dataset'],
     window.flatMap(period => geos.map(geo => [countries[geo],geo,period,unitNames.inflation,...observe(geo,period),definitions.inflation.dataset])));
-  return `<section class="panel">${heading('How prices change over time',plain.inflation)}
+  return `<section class="panel">${heading('Annual inflation by month',plain.inflation)}
     ${picker()}<div class="controls">${select('End month','period',periodOptions(periods),state.periods.inflation ?? '')}${select('Trend length','trendLength',[['12','12 months'],['24','24 months'],['60','60 months']],state.trendLength ?? '24')}</div>
     ${coverageNote(result,state.picks,periods[0],'Some selected countries have no value for the end month. Missing months leave gaps in the chart.')}
     ${meta('inflation',range,unitNames.inflation,state.picks.filter(geo => available(observe(geo,end))).length,state.picks.length)}
@@ -471,7 +471,7 @@ function salarySummary(series, start, end) {
   const last = series.at(-1);
   if (!last || last.realPay === null) return (last?.issue ?? 'Data unavailable.') + ' Choose another date range to measure the change.';
   const prices = Math.abs(last.priceIndex - 100) < 0.05 ? 'were broadly unchanged' : describeChange(last.priceIndex - 100);
-  return `From ${start} to ${end}, take-home pay ${describeChange(last.payIndex - 100)} and prices ${prices}. That pay ${buyingPowerChange(last.realPay)}.`;
+  return `From ${start} to ${end}, take-home pay ${describeChange(last.payIndex - 100)} and prices ${prices}.`;
 }
 
 function salaryPlot(series, domain, inspectYear) {
@@ -518,7 +518,7 @@ function salaryTrends() {
   const { years, latest, range } = salaryWindow();
   const {start,end} = range;
   const title = heading('Are salaries keeping up with prices?',
-    'Take-home pay is what a single worker with no children on their country’s average wage has left after tax and contributions.');
+    'We compare prices with the pay a single worker without children keeps after taxes and contributions, assuming they earn the national average wage.');
   if (!years.length) return `<section class="panel">${title}<p class="notice">Data unavailable. Salary history will appear after the next successful refresh.</p></section>`;
 
   const geos = state.salaryCountries;
@@ -528,6 +528,14 @@ function salaryTrends() {
   const inspect = displayedYears.includes(state.salaryInspect) ? state.salaryInspect : end;
   const chartGeos = state.salaryBenchmark && geos.length ? [...geos,benchmark] : geos;
   const series = chartGeos.map(geo => [geo,salaryTimeline(snapshot.indicators,geo,start,end)]);
+  const firstCountry = series[0];
+  const last = firstCountry?.[1].at(-1);
+  if (last?.realPay != null) {
+    document.getElementById('hero-title').textContent =
+      countries[firstCountry[0]] + ' · ' + start + '–' + end;
+    document.getElementById('hero-context').textContent =
+      'Take-home pay ' + buyingPowerChange(last.realPay) + ' after inflation.';
+  }
   const points = series.flatMap(([,rows]) => rows.flatMap(row => [row.payIndex,row.priceIndex])).filter(Number.isFinite);
   const low = Math.min(100,...points), high = Math.max(100,...points);
   const step = Math.max(5,Math.ceil((high-low)/25)*5);
@@ -548,7 +556,7 @@ function salaryTrends() {
     <div class="controls salary-controls">${add}
     ${select('Start year','salaryStart',yearOptions(years.filter(year => year < end)),start)}
     ${select('End year','salaryEnd',yearOptions(years.filter(year => year > start)),end)}
-    <label class="benchmark-toggle"><input id="salaryBenchmark" type="checkbox"${state.salaryBenchmark ? ' checked' : ''}> Show EU-27 benchmark</label>
+    <label class="benchmark-toggle"><input id="salaryBenchmark" type="checkbox"${state.salaryBenchmark ? ' checked' : ''}> Compare with EU average</label>
     ${state.salaryRange ? '<button type="button" data-salary-preset="latest">Latest comparable years</button>' : ''}
     ${previous && !state.salaryRange ? `<button type="button" data-salary-preset="${previous.start},${previous.end}">Earlier history (${previous.start}–${previous.end})</button>` : ''}
     </div>
@@ -556,21 +564,21 @@ function salaryTrends() {
       options.map(geo => `<button type="button" data-salary-add="${geo}">Add ${countries[geo]}</button>`).join('') : '<p class="missing">No matching countries with salary data.</p>'}</div>` : ''}
     <div class="picks salary-picks" aria-label="Countries in the charts">${geos.map(geo =>
       `<button type="button" class="chip" data-salary-remove="${geo}" aria-label="Remove ${countries[geo]} from chart">${countries[geo]} <span aria-hidden="true">×</span></button>`).join('')}</div>
-    <p class="definition">Both lines start at 100 in ${start}. A value of 120 means a 20% rise since that year. The charts use the same scale.</p>
+    <p class="definition">Both lines start at 100 in ${start}. When pay is above prices, the worker can buy more than in ${start}.</p>
     ${geos.length && !latest && !state.salaryRange ? '<p class="notice">These countries have no shared stretch of comparable data. Choose dates to see which figures are available.</p>' : ''}
-    ${geos.length ? `<div class="table-tools salary-inspect">${select('Inspect year','salaryInspect',yearOptions(displayedYears),inspect)}${exportButton()}</div>` :
+    ${geos.length ? `<div class="table-tools salary-inspect">${select('Show values for','salaryInspect',yearOptions(displayedYears),inspect)}${exportButton()}</div>` :
       '<p class="notice">Add a country to see its salary and price history.</p>'}
     <div class="salary-cards">${series.map(([geo,rows]) => {
       const point = rows.find(row => row.year === inspect);
       const covered = rows.filter(row => row.realPay !== null);
       const coverage = covered.length ? `${covered[0].year}–${covered.at(-1).year} · ${covered.length} of ${rows.length} years with pay and price data` : 'No years with comparable pay and price figures';
-      return `<figure class="salary-card${geo === benchmark ? ' salary-benchmark' : ''}"><figcaption><h3>${geo === benchmark ? 'EU-27 benchmark' : countries[geo]}</h3><p class="salary-summary">${escape(salarySummary(rows,start,end))}</p></figcaption>
+      return `<figure class="salary-card${geo === benchmark ? ' salary-benchmark' : ''}"><figcaption><h3>${geo === benchmark ? 'EU-27 benchmark' : countries[geo]}</h3>${rows.at(-1)?.realPay == null ? '' : `<p class="real-change">Buying power ${changeLabel(rows.at(-1).realPay)}</p>`}<p class="salary-summary">${escape(salarySummary(rows,start,end))}</p></figcaption>
         <p class="salary-coverage">${coverage}</p>
         ${rows.some(row => row.payIndex !== null || row.priceIndex !== null) ? salaryPlot(rows,{min,max,ticks},inspect) : ''}
         ${point ? `<div class="salary-reading" aria-live="polite"><strong>${point.year}</strong>
           <span class="pay-reading">Take-home pay ${cell('price',[point.payIndex,point.payPoint[1]])}</span>
           <span class="price-reading">Consumer prices ${cell('price',[point.priceIndex,point.pricePoint[1]])}</span>
-          ${point.realPay === null || point.year === start ? '' : `<p class="power-example">If a worker’s take-home pay bought 100 baskets in ${start}, it could buy <strong>${purchasingPower(point.realPay).toFixed(1)}</strong> in ${point.year} (${changeLabel(point.realPay)}).</p>`}
+          ${point.realPay === null || point.year === start ? '' : `<p class="power-example">For every 100 baskets of goods and services this pay bought in ${start}, it bought <strong>${purchasingPower(point.realPay).toFixed(1)}</strong> in ${point.year}.</p>`}
           ${point.issue ? `<p class="missing">${escape(point.issue)}</p>` : ''}</div>` : ''}
         ${geo === benchmark ? '<p class="salary-coverage salary-benchmark-note">Eurostat weights EU-27 pay by the number of workers in each country. Exchange rates can also affect the EU figure.</p>' : ''}
         </figure>`;
@@ -588,7 +596,7 @@ function salaryRanking() {
   const allMeasures = (geo,year) => [euros(geo,year),pps(geo,year),pricesAt(geo,year)].every(available);
   const result = choosePeriod(periods,(geo,year) => [allMeasures(geo,year) ? 1 : null,''],geos,state.periods.pay);
   const {period} = result;
-  const title = heading('Where does a salary go furthest?',
+  const title = heading('Annual take-home pay',
     'A higher salary can buy less where prices are higher. Buying power accounts for local prices so you can compare what salaries buy across countries.');
   const query = state.search.trim().toLowerCase();
   const rows = geos.filter(geo => !query || countries[geo].toLowerCase().includes(query) || geo.toLowerCase() === query).map(geo => ({
@@ -637,6 +645,25 @@ function methodology() {
     <a href="${methodologyLink}">Full methodology on GitHub</a></section>`;
 }
 
+const viewGuides = {
+  pay: ['Where does pay go furthest?', 'Compare annual pay in euros or adjust for what the money buys locally.'],
+  compare: ['Countries side by side', 'Check the year in each row. Some figures are published sooner than others.'],
+  price: ['How expensive is everyday life?', 'Choose a category to see where prices are above or below the EU average.'],
+  spend: ['Where does household spending go?', 'Compare the share spent on housing, food, transport and other needs.'],
+  inflation: ['How quickly are prices changing?', 'Slower inflation means prices rise more slowly. A negative rate means prices fell.'],
+  income: ['Typical household income', 'Compare what people have left after taxes and benefits, adjusted for household size.'],
+  'income-prices': ['Income after inflation', 'See whether a typical income bought more or less than the year before.'],
+  method: ['How the numbers work', 'Follow the calculations back to the Eurostat data.'],
+};
+
+function updateIntroduction() {
+  const [title, context] = viewGuides[state.view] ?? [
+    'Did pay keep up with prices?', 'Choose a country and two years to see how buying power changed.'
+  ];
+  document.getElementById('hero-title').textContent = title;
+  document.getElementById('hero-context').textContent = context;
+}
+
 function render() {
   const view = location.hash.slice(1);
   state.view = ['salary-trends','pay','price','income','income-prices','spend','inflation','compare','method'].includes(view) ? view : 'salary-trends';
@@ -646,6 +673,7 @@ function render() {
   });
   currentExport = null;
   const renderers = { 'salary-trends':salaryTrends, pay:salaryRanking, compare:comparison, spend:spendingView, inflation:inflationView, method:methodology, 'income-prices':incomeVsPrices };
+  updateIntroduction();
   dashboard.innerHTML = renderers[state.view]?.() ?? ranking(state.view);
 }
 function rerender(focus) {
