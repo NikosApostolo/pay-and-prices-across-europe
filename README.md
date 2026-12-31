@@ -1,6 +1,10 @@
 # Pay & Prices Across Europe
 
-Did pay rise enough to cover higher prices? Start with Greece, then compare up to four countries and the EU-27. The dashboard combines six Eurostat datasets in a static app that runs from a saved snapshot.
+Did pay rise enough to cover higher prices? Start with Greece, then compare up to four countries and the EU-27. The first answer tells you how much more or less a salary could buy after prices changed.
+
+[Run the dashboard](#run-locally) · [How to read the chart](#how-to-read-the-chart)
+
+The dashboard uses a saved copy of six Eurostat datasets.
 
 ![Salary and consumer price trends for Greece](docs/dashboard.jpg)
 
