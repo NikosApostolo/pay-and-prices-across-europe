@@ -33,7 +33,7 @@ cd pay-and-prices-across-europe
 npm start
 ```
 
-Open [localhost:8000](http://localhost:8000). The repository includes a validated Eurostat snapshot, so the local app can start immediately.
+Open [the local dashboard](http://127.0.0.1:8000). The server listens on this computer only by default. The repository includes a validated Eurostat snapshot, so the local app can start immediately.
 
 | Command | What it does |
 | --- | --- |
@@ -46,6 +46,8 @@ Open [localhost:8000](http://localhost:8000). The repository includes a validate
 | `npm run build` | Generates a deployable Worker and copies the hosting manifest into `dist`. |
 
 ## Daily refresh
+
+**Viewing the project.** The screenshot and local launch steps work independently of GitHub Pages. A successful data refresh alone does not mean a live site was published.
 
 **GitHub Pages workflow.** GitHub Actions runs **Refresh and publish dashboard** daily at 11:37 UTC, on pushes to `main`, and on manual runs started under **Actions**. It fetches the full filtered history from Eurostat, validates it, cross-checks the published values and flags against Eurostat’s TSV export, saves the snapshot and, when Pages is enabled, publishes the static files to GitHub Pages. If Pages is disabled, the workflow records a notice and skips publishing. A failed data check stops the update. The public site serves files and has no manual refresh route. Manual runs use the repository’s access controls.
 
