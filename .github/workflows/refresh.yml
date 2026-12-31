@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   prepare:
+    outputs:
+      pages: ${{ steps.hosting.outputs.enabled }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -42,7 +44,18 @@ jobs:
             git commit -m 'Refresh Eurostat data snapshot'
             git push origin HEAD:main
           fi
+      - name: Check whether Pages is enabled
+        id: hosting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" = false ]; then
+            echo "::notice::Pages is disabled. The validated snapshot is saved on main. No site will be published."
+          fi
       - name: Prepare public site
+        if: steps.hosting.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: public
@@ -52,6 +65,7 @@ jobs:
 
   publish:
     needs: prepare
+    if: needs.prepare.outputs.pages == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
