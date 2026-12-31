@@ -1,5 +1,5 @@
 import { benchmark, browserLink, countries, definitions, eu, prices, spending } from './definitions.js';
-import { available, choosePeriod, csvText, flagsLabel, incomePriceChange, incomePriceYears, observation, periodsFor, salaryTimeline, salaryYears, sharedSalaryWindow, spendingRecord, valueRanks } from './model.js';
+import { purchasingPower, available, choosePeriod, csvText, flagsLabel, incomePriceChange, incomePriceYears, observation, periodsFor, salaryTimeline, salaryYears, sharedSalaryWindow, spendingRecord, valueRanks } from './model.js';
 
 const dashboard = document.querySelector('#dashboard');
 const methodologyLink = document.querySelector('.method-link').href;
@@ -570,6 +570,7 @@ function salaryTrends() {
         ${point ? `<div class="salary-reading" aria-live="polite"><strong>${point.year}</strong>
           <span class="pay-reading">Take-home pay ${cell('price',[point.payIndex,point.payPoint[1]])}</span>
           <span class="price-reading">Consumer prices ${cell('price',[point.priceIndex,point.pricePoint[1]])}</span>
+          ${point.realPay === null || point.year === start ? '' : `<p class="power-example">If a worker’s take-home pay bought 100 baskets in ${start}, it could buy <strong>${purchasingPower(point.realPay).toFixed(1)}</strong> in ${point.year} (${changeLabel(point.realPay)}).</p>`}
           ${point.issue ? `<p class="missing">${escape(point.issue)}</p>` : ''}</div>` : ''}
         ${geo === benchmark ? '<p class="salary-coverage salary-benchmark-note">Eurostat weights EU-27 pay by the number of workers in each country. Exchange rates can also affect the EU figure.</p>' : ''}
         </figure>`;

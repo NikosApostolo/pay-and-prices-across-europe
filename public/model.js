@@ -185,3 +185,9 @@ export function sharedSalaryWindow(indicators, geos, through) {
   }
   return null;
 }
+
+/** Basket equivalents affordable with the inspected year's pay. */
+export function purchasingPower(indexChange, base = 100) {
+  if (!Number.isFinite(indexChange) || !Number.isFinite(base) || base <= 0 || indexChange < -100) return null;
+  return base * (1 + indexChange / 100);
+}

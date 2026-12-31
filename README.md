@@ -1,15 +1,23 @@
 # Pay & Prices Across Europe
 
-**What does a salary buy across Europe?** Explore official Eurostat figures for take-home pay, purchasing power, household spending, price levels, typical household income, inflation, and whether household incomes grew faster than prices. The dashboard works with country selections and has no personal inputs.
+Did pay rise enough to cover higher prices? Start with Greece, then compare up to four countries and the EU-27. The dashboard combines six Eurostat datasets in a static app that runs from a saved snapshot.
 
-**[Open the public dashboard](https://nikosapostolo.github.io/pay-and-prices-across-europe/)** · **[Read the full methodology](docs/methodology.md)** for definitions, the exact Eurostat queries, and worked salary and spending examples.
+![Salary and consumer price trends for Greece](docs/dashboard.jpg)
 
-- **Are salaries keeping up with prices?** Start with Greece and compare take-home pay with consumer prices on the same scale. Pick your own years and add up to four countries.
-- Use Eurostat’s EU-27 benchmark to put salaries, spending, prices and household income in context.
-- **Where does a salary go furthest?** Rank countries by what take-home pay can buy at local prices. The table shows pay in euros, local price levels and changes in pay after inflation.
-- Use **Income vs prices** to compare changes in typical household income, consumer prices, and purchasing power for the same calendar year.
-- Explore what households spend, how prices compare with the EU-27 benchmark, and what has happened to inflation over time.
-- Sort and filter tables, download the current comparison as CSV, or open the source dataset from each view.
+## How to read the chart
+
+Both lines start at 100. If take-home pay increases by 10% and prices rise by 25%, the same pay now covers **88 baskets for every 100** the worker could afford before. Divide 110 by 125 to get 0.88.
+
+The earnings series describes a single worker without children earning the average wage. Your own pay and shopping basket can differ. The EU-27 line uses Eurostat’s published aggregate.
+
+| Question | View |
+| --- | --- |
+| Where does a salary buy more? | Compare pay in euros or purchasing power standards (PPS), which adjust for national price levels. |
+| How do households spend their money? | Inspect each category’s share of total household spending. |
+| What does a typical person live on? | Compare median disposable household income adjusted for household size. |
+| How fast are prices changing? | Compare annual price indices or monthly inflation against the same month a year earlier. |
+
+[Definitions, source queries and worked examples](docs/methodology.md)
 
 ## Run locally
 
@@ -28,13 +36,14 @@ Open [localhost:8000](http://localhost:8000). The repository includes a validate
 | `npm start` | Serves the dashboard and the local snapshot. Use `PORT=8080 npm start` to choose a different port. |
 | `npm run refresh` | Fetches the full filtered history and atomically replaces the local snapshot after validation. |
 | `npm test` | Tests the comparison rules, flags, missing values, revisions and failed refreshes. |
+| `npm run audit` | Recalculate spending shares and real pay and income changes offline. This skips external source matching. |
 | `node scripts/audit-data.mjs` | Checks every published observation and flag against Eurostat’s TSV export and recalculates spending, pay and income measures. Pass a snapshot URL to check the live site. |
 | `node scripts/crosscheck.mjs` | Compares selected cells against Eurostat’s tab-separated Data Browser export format. Refresh first if Eurostat has released revisions since the local snapshot. |
 | `npm run build` | Generates a deployable Worker and copies the hosting manifest into `dist`. |
 
 ## Daily refresh
 
-**Public dashboard.** GitHub Actions runs **Refresh and publish dashboard** daily at 11:37 UTC, on pushes to `main`, and on manual runs started under **Actions**. It fetches the full filtered history from Eurostat, validates it, cross-checks the published values and flags against Eurostat’s TSV export, saves the snapshot and publishes the static files to GitHub Pages. If preparation fails, the workflow logs the error and the previous live snapshot stays available. The public site serves files and has no manual refresh route. Manual runs use the repository’s access controls.
+**GitHub Pages workflow.** GitHub Actions runs **Refresh and publish dashboard** daily at 11:37 UTC, on pushes to `main`, and on manual runs started under **Actions**. It fetches the full filtered history from Eurostat, validates it, cross-checks the published values and flags against Eurostat’s TSV export, saves the snapshot and, when Pages is enabled, publishes the static files to GitHub Pages. If preparation fails, the workflow logs the error and the previous live snapshot stays available. The public site serves files and has no manual refresh route. Manual runs use the repository’s access controls.
 
 To deploy a fork, choose **Settings → Pages → Build and deployment → Source → GitHub Actions** and run the workflow from the fork’s default branch. If you use another default branch, update the branch references in `.github/workflows/refresh.yml`. The workflow needs permission to commit the snapshot and deploy Pages.
 

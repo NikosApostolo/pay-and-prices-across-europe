@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { benchmark, countries, definitions, queryURL, spending } from '../public/definitions.js';
 import { incomePriceChange, incomePriceYears, observation, salaryTimeline, salaryYears, spendingRecord } from '../public/model.js';
 
-const input = process.argv[2] ?? new URL('../public/snapshot.json', import.meta.url);
+const offline = process.argv.includes('--offline');
+const input = process.argv.slice(2).find(arg => arg !== '--offline') ?? new URL('../public/snapshot.json', import.meta.url);
 async function readSnapshot(input) {
   if (typeof input !== 'string' || !input.startsWith('https://')) return JSON.parse(await readFile(input, 'utf8'));
   const response = await fetch(input, { signal:AbortSignal.timeout(20000) });
@@ -66,7 +67,7 @@ async function auditDataset([key, definition]) {
   return { key, count };
 }
 
-const sources = await Promise.all(Object.entries(definitions).map(auditDataset));
+const sources = offline ? [] : await Promise.all(Object.entries(definitions).map(auditDataset));
 const { indicators } = snapshot;
 const near = (actual, expected, label) => assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) <= 1e-9 * Math.max(1, Math.abs(expected)), label);
 
@@ -116,4 +117,6 @@ for (const geo of Object.keys(indicators.income.series.NAC)) {
 }
 console.log('Snapshot refreshed at ' + snapshot.refreshedAt);
 for (const {key,count} of sources) console.log(key + ': ' + count + ' published values match Eurostat TSV');
-console.log(JSON.stringify({ publishedValues:sources.reduce((sum,row) => sum + row.count,0), shares, salaryChanges, incomeChanges }));
+assert.ok(shares && salaryChanges && incomeChanges, 'No comparable data for one or more measures');
+if (offline) console.log('Offline arithmetic checks only. Eurostat source matching skipped.');
+console.log(JSON.stringify({ publishedValues:offline ? null : sources.reduce((sum,row) => sum + row.count,0), shares, salaryChanges, incomeChanges }));
