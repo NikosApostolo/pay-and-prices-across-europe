@@ -1,5 +1,5 @@
 {
-  "name": "european-living-standards",
+  "name": "pay-and-prices-across-europe",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
@@ -8,6 +8,7 @@
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "refresh": "node scripts/refresh.mjs",
+    "audit": "node scripts/audit-data.mjs --offline",
     "test": "node --test"
   }
 }

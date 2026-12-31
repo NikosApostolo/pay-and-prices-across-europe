@@ -185,3 +185,5 @@ details[open] summary{margin-bottom:10px}
   .salary-plot .pay-line text,.salary-plot .price-line text{font-size:18px}
   .salary-controls .control:first-child{min-width:min(190px,100%)}
 }
+
+.salary-reading .power-example {padding: .6rem .8rem; background: #f5f2fb; color: #362654; border-radius: .5rem; line-height: 1.5}
