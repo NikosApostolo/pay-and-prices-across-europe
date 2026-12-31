@@ -187,3 +187,15 @@ details[open] summary{margin-bottom:10px}
 }
 
 .salary-reading .power-example {padding: .6rem .8rem; background: #f5f2fb; color: #362654; border-radius: .5rem; line-height: 1.5}
+
+.hero h1{font-size:clamp(1.45rem,3vw,2.55rem);line-height:1.13}
+.hero #hero-context{color:white;font-size:clamp(1rem,1.5vw,1.24rem);max-width:70ch}
+.salary-card .real-change{font-weight:730;font-size:1.23rem;color:#452688;margin:.25rem 0 .45rem;font-variant-numeric:tabular-nums}
+.salary-controls input,.salary-controls select,.salary-inspect select{min-height:44px}
+@media(max-width:600px){
+  .salary-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .salary-controls .control:first-child,.salary-controls .benchmark-toggle,.salary-controls button{grid-column:1/-1}
+  .salary-controls .control,.salary-controls select,.salary-controls .search{width:100%;min-width:0}
+  .salary-inspect{gap:8px;align-items:end}
+  .salary-inspect button{min-height:44px}
+}
