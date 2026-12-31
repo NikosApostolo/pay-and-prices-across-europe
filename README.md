@@ -43,7 +43,7 @@ Open [localhost:8000](http://localhost:8000). The repository includes a validate
 
 ## Daily refresh
 
-**GitHub Pages workflow.** GitHub Actions runs **Refresh and publish dashboard** daily at 11:37 UTC, on pushes to `main`, and on manual runs started under **Actions**. It fetches the full filtered history from Eurostat, validates it, cross-checks the published values and flags against Eurostat’s TSV export, saves the snapshot and, when Pages is enabled, publishes the static files to GitHub Pages. If preparation fails, the workflow logs the error and the previous live snapshot stays available. The public site serves files and has no manual refresh route. Manual runs use the repository’s access controls.
+**GitHub Pages workflow.** GitHub Actions runs **Refresh and publish dashboard** daily at 11:37 UTC, on pushes to `main`, and on manual runs started under **Actions**. It fetches the full filtered history from Eurostat, validates it, cross-checks the published values and flags against Eurostat’s TSV export, saves the snapshot and, when Pages is enabled, publishes the static files to GitHub Pages. If Pages is disabled, the workflow records a notice and skips publishing. A failed data check stops the update. The public site serves files and has no manual refresh route. Manual runs use the repository’s access controls.
 
 To deploy a fork, choose **Settings → Pages → Build and deployment → Source → GitHub Actions** and run the workflow from the fork’s default branch. If you use another default branch, update the branch references in `.github/workflows/refresh.yml`. The workflow needs permission to commit the snapshot and deploy Pages.
 
