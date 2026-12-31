@@ -1,5 +1,7 @@
 # Pay & Prices Across Europe
 
+**[Open the live dashboard](https://nikosapostolo.github.io/pay-and-prices-across-europe/)**
+
 Did pay rise enough to cover higher prices? Start with Greece, then compare up to four countries and the EU-27. The first answer tells you how much more or less a salary could buy after prices changed.
 
 [Run the dashboard](#run-locally) · [How to read the chart](#how-to-read-the-chart)
